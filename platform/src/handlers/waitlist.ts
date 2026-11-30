@@ -1,7 +1,8 @@
 import { WaitlistRequest, type OkResponse, type WaitlistOfferResponse } from "../contract.js";
 import type { Deps } from "../lib/deps.js";
 import { enforceRateLimit } from "../lib/guards.js";
-import { ApiError, json, parse, readJson } from "../lib/http.js";
+import { ApiError, json, logError, parse, readJson } from "../lib/http.js";
+import { notifyAdmins } from "../lib/push.js";
 
 /**
  * POST /api/waitlist: saves a waitlist entry in arrival order. Notifying the
@@ -20,18 +21,18 @@ export async function joinWaitlist(req: Request, deps: Deps): Promise<Response> 
     : await db<{ camp_id: string }[]>`select camp_id from public.miami_event`;
   if (!target) throw new ApiError(404, "not_found", "That session or group doesn't exist.");
 
-  await saveWaitlistEntries(db, target.camp_id, body.sessionId ? [body.sessionId] : [null], body);
+  await saveWaitlistEntries(deps, target.camp_id, body.sessionId ? [body.sessionId] : [null], body);
   return json({ ok: true } satisfies OkResponse, 201);
 }
 
-/** One entry per session (null = the Miami group), plus the contact, in arrival order. */
+/** One entry per session (null = the Miami group), plus the contact, in arrival order. Then tells the admins' phones. */
 export async function saveWaitlistEntries(
-  db: Deps["db"],
+  deps: Deps,
   campId: string,
   sessionIds: (string | null)[],
   body: Pick<WaitlistRequest, "miamiGroup" | "parentName" | "email" | "phone" | "town" | "spots" | "marketingOptIn">,
 ) {
-  await db.begin(async (tx) => {
+  await deps.db.begin(async (tx) => {
     for (const sessionId of sessionIds) {
       await tx`
         insert into public.waitlist_entries (camp_id, session_id, miami_group, parent_name, email, phone, town, spots)
@@ -41,6 +42,19 @@ export async function saveWaitlistEntries(
     await tx`select public.upsert_contact(${body.email}, ${body.parentName}, ${body.phone}, ${body.town},
                                           'waitlist', ${body.marketingOptIn ? "granted" : null})`;
   });
+  try {
+    const programs = await deps.db<{ program: string }[]>`
+      select c.name || coalesce(' – ' || s.name, ' – ' || initcap(${body.miamiGroup ?? null}::text), '') as program
+        from public.camps c left join public.sessions s on s.id = any(${sessionIds.filter(Boolean)}::uuid[])
+       where c.id = ${campId}`;
+    await notifyAdmins(deps, "waitlist", {
+      title: "New waitlist signup",
+      body: `${body.parentName} · ${programs.map((p) => p.program).join(", ")} · ${body.spots} ${body.spots === 1 ? "spot" : "spots"}`,
+      tab: "waitlist",
+    });
+  } catch (err) {
+    logError("push.waitlist", err);
+  }
 }
 
 /** GET /api/waitlist?token=...: what a waitlist offer link holds, so the page can prefill checkout. */

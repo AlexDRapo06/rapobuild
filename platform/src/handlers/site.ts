@@ -254,7 +254,7 @@ async function inquiry(req: Request, deps: Deps): Promise<Response> {
       values (${f.name}, ${f.email}, ${f.phone}, ${f.town || null}, ${f.playerNames || null}, ${f.players ?? null}, ${f.bundle ?? null}, ${f.ages ?? null}, ${f.notes ?? null})`
     await tx`select public.upsert_contact(${f.email}, ${f.name}, ${f.phone}, ${f.town || null}, 'private_training', null)`
   })
-  await notifyTrainingRequest(deps, f.email, [
+  await notifyTrainingRequest(deps, f.email, [f.name, f.playerNames, f.bundle].filter(Boolean).join(" · "), [
     `Parent: ${f.name}`,
     `Email: ${f.email}`,
     `Phone: ${f.phone}`,
@@ -314,7 +314,7 @@ async function waitlist(req: Request, deps: Deps): Promise<Response> {
   const entry = { parentName: f.parentName, email: f.email, phone: f.phone, town: f.town, spots: f.spots }
   if (camp.kind === "miami") {
     if (f.session !== "boys" && f.session !== "girls") return json({ error: "Please choose Boys or Girls." }, 400)
-    await saveWaitlistEntries(deps.db, camp.id, [null], { ...entry, miamiGroup: f.session })
+    await saveWaitlistEntries(deps, camp.id, [null], { ...entry, miamiGroup: f.session })
     return json({ success: true })
   }
   // The site sells Watertown's two weeks together as "both": wait for either week.
@@ -322,7 +322,7 @@ async function waitlist(req: Request, deps: Deps): Promise<Response> {
   const sessions = await deps.db<{ id: string }[]>`
     select id from public.sessions where camp_id = ${camp.id} and slug = any(${slugs}::text[])`
   if (sessions.length !== slugs.length) return json({ error: "Please choose a camp session." }, 400)
-  await saveWaitlistEntries(deps.db, camp.id, sessions.map((x) => x.id), entry)
+  await saveWaitlistEntries(deps, camp.id, sessions.map((x) => x.id), entry)
   return json({ success: true })
 }
 

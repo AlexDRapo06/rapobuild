@@ -2,6 +2,7 @@ import { PrivateTrainingRequest, type OkResponse } from "../contract.js";
 import type { Deps } from "../lib/deps.js";
 import { enforceRateLimit, verifyTurnstile } from "../lib/guards.js";
 import { json, logError, parse, readJson } from "../lib/http.js";
+import { notifyAdmins } from "../lib/push.js";
 import { getSettings } from "../lib/settings.js";
 
 /** POST /api/private-training (D4): replaces the Telegram flow. */
@@ -25,7 +26,7 @@ export async function privateTraining(req: Request, deps: Deps): Promise<Respons
                                           'private_training', ${body.marketingOptIn ? "granted" : null})`;
   });
 
-  await notifyTrainingRequest(deps, body.email, [
+  await notifyTrainingRequest(deps, body.email, `${body.parentName} · ${body.playerName}, age ${body.playerAge}`, [
     `Parent: ${body.parentName}`,
     `Email: ${body.email}`,
     `Phone: ${body.phone}`,
@@ -38,8 +39,9 @@ export async function privateTraining(req: Request, deps: Deps): Promise<Respons
   return json({ ok: true } satisfies OkResponse, 201);
 }
 
-/** Emails the client about a new private training request. Never fails the parent's submission. */
-export async function notifyTrainingRequest(deps: Deps, replyTo: string, details: (string | null)[]) {
+/** Tells the admins' phones and emails the client about a new private training request. Never fails the parent's submission. */
+export async function notifyTrainingRequest(deps: Deps, replyTo: string, summary: string, details: (string | null)[]) {
+  await notifyAdmins(deps, "training", { title: "New private training request", body: summary, tab: "requests" });
   const settings = await getSettings(deps.db);
   if (!settings.notify_email) return;
   try {

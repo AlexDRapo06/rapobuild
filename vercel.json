@@ -15,6 +15,10 @@
     {
       "path": "/api/cron/waitlist",
       "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/summary",
+      "schedule": "0 12 * * *"
     }
   ],
   "redirects": [
@@ -25,6 +29,15 @@
     }
   ],
   "headers": [
+    {
+      "source": "/admin/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
     {
       "source": "/admin/(.*)",
       "headers": [

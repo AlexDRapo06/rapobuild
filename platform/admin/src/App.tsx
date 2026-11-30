@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react"
-import { ArrowRightIcon, KeyRoundIcon, LockIcon, MailIcon, RefreshCwIcon, ShieldCheckIcon, TriangleAlertIcon } from "lucide-react"
+import { ArrowRightIcon, KeyRoundIcon, LockIcon, MailIcon, RefreshCwIcon, ShieldCheckIcon, SmartphoneIcon, TriangleAlertIcon, XIcon } from "lucide-react"
 
 import { createApi } from "./api"
 import {
@@ -21,6 +21,8 @@ import { Compose } from "./views/Compose"
 import { Contacts } from "./views/Contacts"
 import { EmailHistory } from "./views/EmailHistory"
 import { Overview, miamiPhase } from "./views/Overview"
+import { Phone } from "./views/Phone"
+import { isInstalled, permission, refreshPush } from "./pwa"
 import { Registrations } from "./views/Registrations"
 import { Requests } from "./views/Requests"
 import { Revenue } from "./views/Revenue"
@@ -225,6 +227,39 @@ function ChoosePassword({ config, session, invited, onDone }: { config: AuthConf
 
 const TABS = Object.keys(TAB_LABELS) as Tab[]
 
+const NUDGE_KEY = "footyup-admin-phone-nudge-dismissed"
+
+/** A one-line pointer to Phone & alerts until notifications are on here or it's dismissed. */
+function PhoneNudge({ onOpen }: { onOpen: () => void }) {
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem(NUDGE_KEY) === "1" || permission() === "granted"
+    } catch {
+      return permission() === "granted"
+    }
+  })
+  if (hidden) return null
+  const dismiss = () => {
+    try {
+      localStorage.setItem(NUDGE_KEY, "1")
+    } catch {}
+    setHidden(true)
+  }
+  return (
+    <div className="mb-6 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+      <SmartphoneIcon className="size-4 shrink-0" />
+      <p className="min-w-0 flex-1">
+        <span className="font-medium">{isInstalled() ? "Turn on notifications" : "Get Footy Up on your phone"}.</span>{" "}
+        <span className="hidden sm:inline">Be notified the moment a family registers, joins a waitlist or asks about training.</span>
+      </p>
+      <Button size="sm" onClick={onOpen}>Show me how</Button>
+      <button type="button" onClick={dismiss} aria-label="Dismiss" className="rounded p-1 text-emerald-700 hover:bg-emerald-100">
+        <XIcon className="size-4" />
+      </button>
+    </div>
+  )
+}
+
 function Dashboard({ config, session, setSession, onSignOut }: { config: AuthConfig; session: Session; setSession: (s: Session | null) => void; onSignOut: () => void }) {
   const [tab, setTabState] = useState<Tab>(() => TABS.find((t) => `#${t}` === location.hash) ?? "overview")
   const [params, setParams] = useState<Record<string, string>>({})
@@ -247,6 +282,20 @@ function Dashboard({ config, session, setSession, onSignOut }: { config: AuthCon
     window.scrollTo(0, 0)
   }, [tab])
 
+  // Tapping a notification while the app is open switches to the right page.
+  useEffect(() => {
+    if (!("serviceWorker" in navigator)) return
+    const onMessage = (e: MessageEvent) => {
+      if (e.data?.type === "open-tab" && TABS.includes(e.data.tab)) navigate(e.data.tab)
+    }
+    navigator.serviceWorker.addEventListener("message", onMessage)
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage)
+  }, [navigate])
+
+  useEffect(() => {
+    void refreshPush(api)
+  }, [api])
+
   useEffect(() => {
     let alive = true
     api<OverviewData>("overview")
@@ -265,7 +314,7 @@ function Dashboard({ config, session, setSession, onSignOut }: { config: AuthCon
     : { todos: openTodos }
   const views: Record<Tab, React.ComponentType<ViewProps>> = {
     overview: Overview, analytics: Analytics, revenue: Revenue, registrations: Registrations, rosters: Rosters, waitlist: Waitlist,
-    requests: Requests, compose: Compose, contacts: Contacts, emails: EmailHistory, settings: Settings,
+    requests: Requests, compose: Compose, contacts: Contacts, emails: EmailHistory, phone: Phone, settings: Settings,
   }
   const View = views[tab]
 
@@ -299,6 +348,7 @@ function Dashboard({ config, session, setSession, onSignOut }: { config: AuthCon
             </div>
           </header>
           <div className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6 lg:p-8">
+            {tab === "overview" && <PhoneNudge onOpen={() => setTab("phone")} />}
             <View key={`${tab}:${JSON.stringify(params)}`} api={api} onExpired={expired} refreshKey={refreshKey} navigate={navigate} params={params} />
           </div>
         </SidebarInset>

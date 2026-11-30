@@ -2,6 +2,7 @@ import type { Deps } from "../lib/deps.js";
 import { ApiError, json } from "../lib/http.js";
 import { sendConfirmations, sendReminders } from "../email/automatic.js";
 import { processWaitlists } from "../lib/waitlist.js";
+import { dailySummary } from "../lib/push.js";
 
 /**
  * GET /api/cron/cleanup (Vercel cron). Capacity math already ignores expired
@@ -32,6 +33,12 @@ export async function emailsCron(req: Request, deps: Deps): Promise<Response> {
 export async function waitlistCron(req: Request, deps: Deps): Promise<Response> {
   authorize(req, deps);
   return json(await processWaitlists(deps));
+}
+
+/** GET /api/cron/summary (daily, 7 AM ET in winter / 8 AM in summer): yesterday's activity on the admins' phones. */
+export async function summaryCron(req: Request, deps: Deps): Promise<Response> {
+  authorize(req, deps);
+  return json(await dailySummary(deps));
 }
 
 export async function cleanup(req: Request, deps: Deps): Promise<Response> {

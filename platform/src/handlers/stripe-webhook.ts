@@ -3,6 +3,7 @@ import type { Deps } from "../lib/deps.js";
 import { json, logError } from "../lib/http.js";
 import { sendConfirmations } from "../email/automatic.js";
 import { processWaitlistsQuietly } from "../lib/waitlist.js";
+import { notifySignup, notifyTrainingPurchase } from "../lib/push.js";
 import { legacyRegistration } from "../lib/site-legacy.js";
 import { WebhookSignatureError, type WebhookEvent } from "../lib/payments.js";
 import type { WaiverRecord } from "../lib/waiver.js";
@@ -294,12 +295,16 @@ export async function stripeWebhook(req: Request, deps: Deps): Promise<Response>
     try {
       const [payment] = await deps.db<{ id: string }[]>`
         select id from public.payments where stripe_checkout_session_id = ${String(event.data.object.id)}`;
-      if (payment) await sendConfirmations(deps, { paymentId: payment.id });
+      if (payment) {
+        await notifySignup(deps, payment.id);
+        await sendConfirmations(deps, { paymentId: payment.id });
+      }
     } catch (err) {
       // The registration is saved; the daily email job retries unsent confirmations.
       logError("webhook.confirmation", err);
     }
   }
+  if (result === "training_recorded") await notifyTrainingPurchase(deps, String(event.data.object.id));
   if (result === "released" || result === "refund_recorded") await processWaitlistsQuietly(deps);
   return json({ received: true, result });
 }

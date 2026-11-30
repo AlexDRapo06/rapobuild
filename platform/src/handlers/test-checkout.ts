@@ -11,6 +11,7 @@ import { enforceRateLimit } from "../lib/guards.js";
 import { ApiError } from "../lib/http.js";
 import { StagingGateway, type CheckoutCustomField } from "../lib/payments.js";
 import { processWaitlistsQuietly } from "../lib/waitlist.js";
+import { notifySignup, notifyTrainingPurchase } from "../lib/push.js";
 import { processStripeEvent } from "./stripe-webhook.js";
 
 const money = (cents: number) => (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -104,7 +105,11 @@ export async function testCheckout(req: Request, deps: Deps): Promise<Response> 
   const result = await processStripeEvent(deps.db, { id: `evt_test_${randomUUID()}`, type: "checkout.session.completed", data: { object: session } });
   if (result === "registered") {
     const [payment] = await deps.db<{ id: string }[]>`select id from public.payments where stripe_checkout_session_id = ${sessionId}`;
-    if (payment) await sendConfirmations(deps, { paymentId: payment.id });
+    if (payment) {
+      await notifySignup(deps, payment.id);
+      await sendConfirmations(deps, { paymentId: payment.id });
+    }
   }
+  if (result === "training_recorded") await notifyTrainingPurchase(deps, sessionId);
   return new Response(null, { status: 303, headers: { location: q.get("ok")! } });
 }

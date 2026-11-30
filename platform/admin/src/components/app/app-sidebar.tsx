@@ -14,6 +14,7 @@ import {
   MessageSquareTextIcon,
   SendIcon,
   SettingsIcon,
+  SmartphoneIcon,
   type LucideIcon,
 } from "lucide-react"
 
@@ -43,7 +44,7 @@ import {
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 
-export type Tab = "overview" | "analytics" | "revenue" | "registrations" | "rosters" | "waitlist" | "requests" | "compose" | "contacts" | "emails" | "settings"
+export type Tab = "overview" | "analytics" | "revenue" | "registrations" | "rosters" | "waitlist" | "requests" | "compose" | "contacts" | "emails" | "phone" | "settings"
 
 export interface NavCounts {
   registrations?: number
@@ -81,7 +82,10 @@ const GROUPS: { label: string; items: { id: Tab; label: string; icon: LucideIcon
   },
   {
     label: "Manage",
-    items: [{ id: "settings", label: "Settings", icon: SettingsIcon, count: "todos" }],
+    items: [
+      { id: "phone", label: "Phone & alerts", icon: SmartphoneIcon },
+      { id: "settings", label: "Settings", icon: SettingsIcon, count: "todos" },
+    ],
   },
 ]
 
@@ -96,6 +100,7 @@ export const TAB_LABELS: Record<Tab, string> = {
   compose: "Send email",
   contacts: "Contacts",
   emails: "Email history",
+  phone: "Phone & alerts",
   settings: "Settings",
 }
 

@@ -9,7 +9,7 @@
  * license list.
  */
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import * as esbuild from "esbuild";
 import { compile } from "tailwindcss";
@@ -70,6 +70,8 @@ async function writeOutputs(jsFile: string) {
   const css = await buildCss();
   const cssName = watch ? "app.css" : `app-${createHash("sha256").update(css).digest("hex").slice(0, 8)}.css`;
   await writeFile(join(outdir, cssName), css);
+  // Home-screen app files (manifest, service worker, icons) are served as they are.
+  await cp("admin/static", outdir, { recursive: true });
   const template = await readFile("admin/index.html", "utf8");
   await writeFile(join(outdir, "index.html"), template.replace("__JS__", basename(jsFile)).replace("__CSS__", cssName));
 }
