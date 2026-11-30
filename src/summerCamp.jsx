@@ -91,8 +91,8 @@ const SummerHub = ({ setPage }) => {
                   <div className="summer-card__name font-display">{c.place}</div>
                   <div className="summer-card__venue">More schools are on the way — dates announced soon.</div>
                   <div className="summer-card__foot">
-                    <a href="mailto:footyupp@outlook.com?subject=Summer%20camp%20updates" className="summer-card__notify">
-                      Get notified — footyupp@outlook.com
+                    <a href="mailto:footyupsupport@gmail.com?subject=Summer%20camp%20updates" className="summer-card__notify">
+                      Get notified — footyupsupport@gmail.com
                     </a>
                   </div>
                 </div>
@@ -394,7 +394,7 @@ const SummerCampInfo = ({ camp, setPage }) => {
                   </a>
                 )}
                 <a
-                  href={`mailto:footyupp@outlook.com?subject=${encodeURIComponent(`${camp.name} Summer Camp`)}`}
+                  href={`mailto:footyupsupport@gmail.com?subject=${encodeURIComponent(`${camp.name} Summer Camp`)}`}
                   className="btn-arrow justify-center font-display tracking-wide border border-white/40 text-white hover:bg-white hover:text-ink px-5 py-3 text-[16px] transition-colors"
                 >
                   <span>QUESTIONS? EMAIL US</span>

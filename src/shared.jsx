@@ -168,7 +168,7 @@ const TopNav = ({ page, setPage }) => {
           </button>
           <div className="mt-5 flex items-center justify-between text-[11px] text-white/45 font-cond uppercase tracking-[0.16em]">
             <span>Boston · Est. 2024</span>
-            <a href="mailto:footyupp@outlook.com" className="hover:text-white">footyupp@outlook.com</a>
+            <a href="mailto:footyupsupport@gmail.com" className="hover:text-white">footyupsupport@gmail.com</a>
           </div>
         </div>
 
@@ -305,7 +305,7 @@ const Footer = ({ setPage }) => {
 
       <div className="px-5 lg:px-10 py-10 lg:py-20 grid grid-cols-3 gap-4 lg:gap-10">
         <Col title="Contact">
-          <li className="flex items-center gap-2"><IconMail size={14} /> <a href="mailto:footyupp@outlook.com" style={{ color: "inherit", textDecoration: "underline" }}>footyupp@outlook.com</a></li>
+          <li className="flex items-center gap-2"><IconMail size={14} /> <a href="mailto:footyupsupport@gmail.com" style={{ color: "inherit", textDecoration: "underline" }}>footyupsupport@gmail.com</a></li>
           <li className="flex items-center gap-2"><IconPhone size={14} /> <a href="tel:+16176344744" style={{ color: "inherit", textDecoration: "underline" }}>+1 (617) 634&#8209;4744</a></li>
           <li className="flex items-center gap-2"><IconMapPin size={14} /> Greater Boston, MA</li>
         </Col>

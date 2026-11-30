@@ -109,7 +109,7 @@ const App = () => {
       <TopNav page={route.page} setPage={setPage} />
       {offerExpired && (
         <div role="alert" className="bg-ink text-white px-5 py-4 text-center text-[14px] flex items-center justify-center gap-4 flex-wrap">
-          <span>This waitlist link has expired or was already used. Email footyupp@outlook.com and we'll help.</span>
+          <span>This waitlist link has expired or was already used. Email footyupsupport@gmail.com and we'll help.</span>
           <button type="button" onClick={() => setOfferExpired(false)} className="font-cond uppercase tracking-[0.15em] text-[12px] underline">Dismiss</button>
         </div>
       )}

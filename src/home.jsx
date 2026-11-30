@@ -765,7 +765,7 @@ const Home = ({ setPage }) => {
           {/* Notify */}
           <div className="mt-10 text-center font-cond uppercase tracking-[0.14em] text-[12px]" style={{ color: "rgba(255,255,255,0.55)" }}>
             Want first dibs on new locations? Email{" "}
-            <a href="mailto:footyupp@outlook.com" className="upcoming__link">footyupp@outlook.com</a>
+            <a href="mailto:footyupsupport@gmail.com" className="upcoming__link">footyupsupport@gmail.com</a>
             {" "}to get notified.
           </div>
         </div>

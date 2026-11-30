@@ -95,8 +95,8 @@ const MiamiCountdown = ({ opensAt, gatedUntil, now }) => {
           </div>
         ))}
       </div>
-      <a href="mailto:footyupp@outlook.com?subject=Boston%20College%20Combine" className="miami-gate__link">
-        Get notified — footyupp@outlook.com
+      <a href="mailto:footyupsupport@gmail.com?subject=Boston%20College%20Combine" className="miami-gate__link">
+        Get notified — footyupsupport@gmail.com
       </a>
     </div>
   );
@@ -164,7 +164,7 @@ const MiamiCodeGate = ({ camp, gatedUntil, onUnlock, initialError = "" }) => {
         </button>
       </form>
       {error && <p id="miami-code-error" role="alert" className="mt-4 text-[14px]" style={{ color: "#ff6072" }}>{error}</p>}
-      <a href="mailto:footyupp@outlook.com?subject=Boston%20College%20Combine%20%E2%80%94%20public%20registration" className="miami-gate__link">
+      <a href="mailto:footyupsupport@gmail.com?subject=Boston%20College%20Combine%20%E2%80%94%20public%20registration" className="miami-gate__link">
         No code? Public registration opens {gatedUntil ? formatOpensAt(gatedUntil) : "soon"} — get notified
       </a>
     </div>
@@ -182,8 +182,8 @@ const MiamiClosed = ({ closesAt }) => (
     <p className="mt-4 text-[15px] leading-[1.6] mx-auto" style={{ color: "rgba(255,255,255,0.72)", maxWidth: 520 }}>
       {closesAt ? `Registration closed on ${formatLastDay(closesAt)}.` : "Registration has closed."} Questions about the combine? We're happy to help.
     </p>
-    <a href="mailto:footyupp@outlook.com?subject=Boston%20College%20Combine" className="miami-gate__link">
-      Email footyupp@outlook.com
+    <a href="mailto:footyupsupport@gmail.com?subject=Boston%20College%20Combine" className="miami-gate__link">
+      Email footyupsupport@gmail.com
     </a>
   </div>
 );
@@ -802,7 +802,7 @@ const MiamiCombine = ({ setPage }) => {
           </div>
           <div className="mt-8 font-cond uppercase tracking-[0.14em] text-[12px]" style={{ color: "rgba(255,255,255,0.55)" }}>
             Questions? Email{" "}
-            <a href="mailto:footyupp@outlook.com?subject=Boston%20College%20Combine" className="underline hover:text-white">footyupp@outlook.com</a>
+            <a href="mailto:footyupsupport@gmail.com?subject=Boston%20College%20Combine" className="underline hover:text-white">footyupsupport@gmail.com</a>
           </div>
         </div>
       </section>
