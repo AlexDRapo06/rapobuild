@@ -4,7 +4,7 @@
  * The usual `web-push` package is MPL-2.0, which is outside the license list.
  */
 import { createCipheriv, createECDH, createPrivateKey, generateKeyPairSync, hkdfSync, randomBytes, sign } from "node:crypto";
-import type { Db } from "./db.js";
+import type { Db, Sql } from "./db.js";
 import type { Deps } from "./deps.js";
 import { logError } from "./http.js";
 
@@ -30,6 +30,21 @@ interface VapidKeys {
   privateKey: string;
 }
 
+/**
+ * One browser or home-screen app that allowed notifications. Devices and the
+ * server's keys live in the `settings` table (keys push_devices and push_keys):
+ * a handful of rows' worth of data, and the site's database login can already
+ * write there, so no new tables are needed.
+ */
+export interface PushDevice extends PushTarget {
+  id: string;
+  userId: string;
+  device: string | null;
+  prefs: Record<PushTopic, boolean>;
+  createdAt: string;
+  lastSentAt: string | null;
+}
+
 const b64 = (buf: Uint8Array) => Buffer.from(buf).toString("base64url");
 const unb64 = (s: string) => Buffer.from(s, "base64url");
 
@@ -38,14 +53,30 @@ let cachedKeys: VapidKeys | undefined;
 /** The server's VAPID keys (base64url raw P-256 public point and private scalar), created once and stored. */
 export async function vapidKeys(db: Db): Promise<VapidKeys> {
   if (cachedKeys) return cachedKeys;
-  const [row] = await db<{ public_key: string; private_key: string }[]>`select public_key, private_key from public.push_keys`;
-  if (row) return (cachedKeys = { publicKey: row.public_key, privateKey: row.private_key });
+  const [row] = await db<{ value: VapidKeys }[]>`select value from public.settings where key = 'push_keys'`;
+  if (row) return (cachedKeys = row.value);
   const jwk = generateKeyPairSync("ec", { namedCurve: "prime256v1" }).privateKey.export({ format: "jwk" });
-  const publicKey = b64(Buffer.concat([Buffer.from([4]), unb64(jwk.x!), unb64(jwk.y!)]));
+  const keys: VapidKeys = { publicKey: b64(Buffer.concat([Buffer.from([4]), unb64(jwk.x!), unb64(jwk.y!)])), privateKey: jwk.d! };
   // Two first calls at once: the second insert is ignored and both read the winner.
-  await db`insert into public.push_keys (public_key, private_key) values (${publicKey}, ${jwk.d!}) on conflict (id) do nothing`;
-  const [saved] = await db<{ public_key: string; private_key: string }[]>`select public_key, private_key from public.push_keys`;
-  return (cachedKeys = { publicKey: saved!.public_key, privateKey: saved!.private_key });
+  await db`insert into public.settings (key, value) values ('push_keys', ${db.json(keys)}) on conflict (key) do nothing`;
+  const [saved] = await db<{ value: VapidKeys }[]>`select value from public.settings where key = 'push_keys'`;
+  return (cachedKeys = saved!.value);
+}
+
+export async function loadDevices(db: Db): Promise<PushDevice[]> {
+  const [row] = await db<{ value: PushDevice[] }[]>`select value from public.settings where key = 'push_devices'`;
+  return row?.value ?? [];
+}
+
+/** Changes the device list under a row lock, so two changes at once can't overwrite each other. */
+export async function updateDevices<T>(db: Sql, change: (devices: PushDevice[]) => { devices: PushDevice[]; result: T }): Promise<T> {
+  return db.begin(async (tx) => {
+    await tx`insert into public.settings (key, value) values ('push_devices', '[]'::jsonb) on conflict (key) do nothing`;
+    const [row] = await tx<{ value: PushDevice[] }[]>`select value from public.settings where key = 'push_devices' for update`;
+    const { devices, result } = change(row!.value);
+    await tx`update public.settings set value = ${tx.json(devices)}, updated_at = now() where key = 'push_devices'`;
+    return result;
+  });
 }
 
 /** The `Authorization: vapid ...` header for one push service. */
@@ -109,29 +140,32 @@ export function pushSubject(deps: Deps) {
   return `mailto:${deps.env.emailFrom}`;
 }
 
-/** Sends to the given subscriptions, forgetting the ones the browser has dropped. Never throws. */
+/** Sends to the given devices, forgetting the ones the browser has dropped. Never throws. */
 export async function deliver(deps: Deps, targets: (PushTarget & { id: string })[], message: PushMessage) {
   if (!targets.length) return { sent: 0, removed: 0 };
   const keys = await vapidKeys(deps.db);
   const results = await Promise.all(
     targets.map((t) => sendPush(keys, pushSubject(deps), t, message).catch((err) => (logError("push.send", err), "failed" as const))),
   );
-  const gone = targets.filter((_, i) => results[i] === "gone").map((t) => t.id);
-  const sent = targets.filter((_, i) => results[i] === "sent").map((t) => t.id);
-  if (gone.length) await deps.db`delete from public.push_subscriptions where id = any(${gone}::uuid[])`;
-  if (sent.length) await deps.db`update public.push_subscriptions set last_sent_at = now() where id = any(${sent}::uuid[])`;
-  return { sent: sent.length, removed: gone.length };
+  const gone = new Set(targets.filter((_, i) => results[i] === "gone").map((t) => t.id));
+  const sent = new Set(targets.filter((_, i) => results[i] === "sent").map((t) => t.id));
+  if (gone.size || sent.size) {
+    const now = new Date().toISOString();
+    await updateDevices(deps.db, (devices) => ({
+      devices: devices.filter((d) => !gone.has(d.id)).map((d) => (sent.has(d.id) ? { ...d, lastSentAt: now } : d)),
+      result: null,
+    }));
+  }
+  return { sent: sent.size, removed: gone.size };
 }
 
-/** Notifies every admin device that turned this topic on. Never fails the caller. */
+/** Notifies every current admin's device that turned this topic on. Never fails the caller. */
 export async function notifyAdmins(deps: Deps, topic: PushTopic, message: PushMessage) {
   try {
-    const targets = await deps.db<(PushTarget & { id: string })[]>`
-      select s.id, s.endpoint, s.p256dh, s.auth
-        from public.push_subscriptions s join public.admin_users a on a.user_id = s.user_id
-       where case ${topic}::text when 'signups' then s.notify_signups when 'waitlist' then s.notify_waitlist
-                                 when 'training' then s.notify_training else s.notify_summary end`;
-    return await deliver(deps, targets, message);
+    const devices = await loadDevices(deps.db);
+    if (!devices.length) return { sent: 0, removed: 0 };
+    const admins = new Set((await deps.db<{ user_id: string }[]>`select user_id from public.admin_users`).map((a) => a.user_id));
+    return await deliver(deps, devices.filter((d) => d.prefs[topic] && admins.has(d.userId)), message);
   } catch (err) {
     logError("push.notify", err);
     return { sent: 0, removed: 0 };
