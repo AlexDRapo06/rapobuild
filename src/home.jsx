@@ -82,7 +82,7 @@ const Home = ({ setPage }) => {
 
         {/* Content */}
         <div className="hero-content-wrap relative z-10 w-full px-6 sm:px-10 lg:px-20 py-20 lg:py-28">
-          <div className="hero-content max-w-[640px]">
+          <div className="hero-content max-w-[720px]">
             <div className="hero-content__top">
               <button type="button" onClick={() => setPage("combine")} className="hero-pill mb-6">
                 <span className="hero-pill__tag">New</span>
@@ -117,6 +117,7 @@ const Home = ({ setPage }) => {
                   <IconArrowRight size={18} className="arrow" />
                 </button>
                 <OutlineButton onClick={() => setPage("privateTraining")} className="hero-outline-btn">PRIVATE TRAINING</OutlineButton>
+                <OutlineButton onClick={() => setPage("newsletter")} className="hero-outline-btn">NEWSLETTER</OutlineButton>
               </div>
             </div>
           </div>
