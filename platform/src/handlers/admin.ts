@@ -144,7 +144,24 @@ async function waitlist(req: Request, deps: Deps) {
   return json({ waitlist: rows });
 }
 
-const GET_VIEWS: Record<string, (req: Request, deps: Deps) => Promise<Response>> = { config, overview, registrations, requests, waitlist, ...EMAIL_GET, ...MANAGE_GET, ...ADMIN_USERS_GET, ...TODO_GET, ...PUSH_GET };
+/** GET newsletter: everyone who signed up on the site's newsletter form, newest first. */
+async function newsletter(req: Request, deps: Deps) {
+  const user = await requireAdmin(req, deps);
+  const rows = await asAdmin(
+    deps,
+    user,
+    (tx) => tx`
+      select c.id, c.name, c.email, c.phone,
+             case when 'newsletter_coach' = any(c.sources) then 'coach' else 'player' end as role,
+             c.created_at, c.updated_at
+        from public.contacts c
+       where c.sources && array['newsletter_coach', 'newsletter_player']
+       order by c.created_at desc`,
+  );
+  return json({ signups: rows });
+}
+
+const GET_VIEWS: Record<string, (req: Request, deps: Deps) => Promise<Response>> = { config, overview, registrations, requests, waitlist, newsletter, ...EMAIL_GET, ...MANAGE_GET, ...ADMIN_USERS_GET, ...TODO_GET, ...PUSH_GET };
 const POST_VIEWS: Record<string, (req: Request, deps: Deps) => Promise<Response>> = { "dev-login": devLogin, ...EMAIL_POST, ...MANAGE_POST, ...ADMIN_USERS_POST, ...TODO_POST, ...PUSH_POST };
 
 /** /api/admin/<view> */

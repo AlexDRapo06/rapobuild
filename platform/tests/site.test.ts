@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, it } from "node:test";
 import { expect } from "./expect.js";
 import { CampsFile, MiamiFile, upsertCamps, upsertMiami } from "../src/admin/config.js";
+import { admin } from "../src/handlers/admin.js";
 import { site } from "../src/handlers/site.js";
+import { signDevToken } from "../src/lib/admin-auth.js";
 import { offerNext } from "../src/lib/waitlist.js";
 import { addAccessCode, call, countRows, deliver, get, makeDeps, post, resetDb, sessionIdFrom } from "./helpers.js";
 
@@ -327,6 +329,36 @@ describe("site adapter: brief fields the site's forms didn't ask for", () => {
     expect(((await (await siteCall(get(`/api/site/waitlist?token=${token}`))).json()) as any).session).toBe("girls");
     const res = await siteCall(post("/api/site/checkout", { ...noCode, waitlistToken: token }));
     expect(res.status).toBe(200);
+  });
+});
+
+describe("site adapter: newsletter", () => {
+  it("saves coaches and players as contacts and lists them on the dashboard's Newsletter tab", async () => {
+    const coach = { role: "coach", name: "Casey Coach", email: "Casey@College.test ", phone: "(617) 555-0150" };
+    expect(await (await siteCall(post("/api/site/newsletter", coach))).json()).toEqual({ success: true });
+    expect(await (await siteCall(post("/api/site/newsletter", { role: "player", name: "Pat Player", email: "pat@example.test", phone: "617-555-0151" }))).json()).toEqual({ success: true });
+
+    // Phone is required, role must be coach or player, and bots filling the honeypot are dropped.
+    expect((await siteCall(post("/api/site/newsletter", { ...coach, email: "nophone@example.test", phone: "" }))).status).toBe(400);
+    expect((await siteCall(post("/api/site/newsletter", { ...coach, email: "who@example.test", role: "fan" }))).status).toBe(400);
+    expect(await (await siteCall(post("/api/site/newsletter", { ...coach, email: "bot@example.test", website: "spam" }))).json()).toEqual({ success: true });
+
+    const [saved] = await db`select name, phone, sources, consent from public.contacts where email = 'casey@college.test'`;
+    expect(saved).toMatchObject({ name: "Casey Coach", phone: "(617) 555-0150", sources: ["newsletter_coach"], consent: "unknown" });
+    expect(await countRows(db, "contacts")).toBe(2);
+
+    // An existing contact keeps their history and gains the newsletter tag.
+    await siteCall(post("/api/site/inquiry", { name: "Jo Parent", email: "jo@example.test", phone: "617-555-0152" }));
+    await siteCall(post("/api/site/newsletter", { role: "player", name: "Jo Parent", email: "jo@example.test", phone: "617-555-0152" }));
+    const [jo] = await db`select sources from public.contacts where email = 'jo@example.test'`;
+    expect(jo!.sources).toEqual(["private_training", "newsletter_player"]);
+
+    const [user] = await db`insert into auth.users (email) values ('staff@example.test') returning id, email`;
+    await db`insert into public.admin_users (user_id, email) values (${user!.id}, ${user!.email})`;
+    const { token } = signDevToken(deps, { id: user!.id, email: user!.email });
+    const res = await call(deps, admin, new Request("https://footyupp.test/api/admin/newsletter", { headers: { authorization: `Bearer ${token}` } }));
+    const { signups } = (await res.json()) as { signups: { email: string; role: string; phone: string }[] };
+    expect(signups.map((s) => [s.email, s.role]).sort()).toEqual([["casey@college.test", "coach"], ["jo@example.test", "player"], ["pat@example.test", "player"]]);
   });
 });
 

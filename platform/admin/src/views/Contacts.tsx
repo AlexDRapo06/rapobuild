@@ -20,7 +20,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
-const SOURCE_LABEL: Record<string, string> = { registration: "Registered", imported: "Imported", private_training: "Training request", waitlist: "Waitlist" }
+const SOURCE_LABEL: Record<string, string> = { registration: "Registered", imported: "Imported", private_training: "Training request", waitlist: "Waitlist", newsletter_coach: "Newsletter (coach)", newsletter_player: "Newsletter (player)" }
 const CONSENT_BADGE: Record<string, { variant: "success-light" | "warning-light" | "destructive-light"; label: string }> = {
   granted: { variant: "success-light", label: "Agreed" },
   unknown: { variant: "warning-light", label: "Unknown" },

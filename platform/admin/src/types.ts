@@ -180,7 +180,7 @@ export interface ImportReport {
 export interface Segment {
   programs: string[]
   towns: string[]
-  sources: ("registration" | "imported" | "private_training" | "waitlist")[]
+  sources: ("registration" | "imported" | "private_training" | "waitlist" | "newsletter_coach" | "newsletter_player")[]
   includeUnknownConsent: boolean
 }
 
@@ -249,4 +249,15 @@ export interface EmailSetup {
     reminder_note: string | null
     miami_confirmation_note: string | null
   }
+}
+
+/** A newsletter sign-up from the site (a contact tagged newsletter_coach or newsletter_player). */
+export interface NewsletterSignup {
+  id: string
+  name: string | null
+  email: string
+  phone: string | null
+  role: "coach" | "player"
+  created_at: string
+  updated_at: string
 }

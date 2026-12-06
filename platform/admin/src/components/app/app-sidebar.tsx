@@ -12,6 +12,7 @@ import {
   LayoutDashboardIcon,
   LogOutIcon,
   MessageSquareTextIcon,
+  NewspaperIcon,
   SendIcon,
   SettingsIcon,
   SmartphoneIcon,
@@ -44,7 +45,7 @@ import {
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 
-export type Tab = "overview" | "analytics" | "revenue" | "registrations" | "rosters" | "waitlist" | "requests" | "compose" | "contacts" | "emails" | "phone" | "settings"
+export type Tab = "overview" | "analytics" | "revenue" | "registrations" | "rosters" | "waitlist" | "requests" | "newsletter" | "compose" | "contacts" | "emails" | "phone" | "settings"
 
 export interface NavCounts {
   registrations?: number
@@ -73,6 +74,10 @@ const GROUPS: { label: string; items: { id: Tab; label: string; icon: LucideIcon
     ],
   },
   {
+    label: "Leads",
+    items: [{ id: "newsletter", label: "Newsletter", icon: NewspaperIcon }],
+  },
+  {
     label: "Email",
     items: [
       { id: "compose", label: "Send email", icon: SendIcon },
@@ -97,6 +102,7 @@ export const TAB_LABELS: Record<Tab, string> = {
   rosters: "Rosters",
   waitlist: "Waitlist",
   requests: "Private training",
+  newsletter: "Newsletter",
   compose: "Send email",
   contacts: "Contacts",
   emails: "Email history",

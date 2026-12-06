@@ -19,6 +19,7 @@ import type { Overview as OverviewData } from "./types"
 import { Analytics } from "./views/Analytics"
 import { Compose } from "./views/Compose"
 import { Contacts } from "./views/Contacts"
+import { Newsletter } from "./views/Newsletter"
 import { EmailHistory } from "./views/EmailHistory"
 import { Overview, miamiPhase } from "./views/Overview"
 import { Phone } from "./views/Phone"
@@ -314,7 +315,7 @@ function Dashboard({ config, session, setSession, onSignOut }: { config: AuthCon
     : { todos: openTodos }
   const views: Record<Tab, React.ComponentType<ViewProps>> = {
     overview: Overview, analytics: Analytics, revenue: Revenue, registrations: Registrations, rosters: Rosters, waitlist: Waitlist,
-    requests: Requests, compose: Compose, contacts: Contacts, emails: EmailHistory, phone: Phone, settings: Settings,
+    requests: Requests, newsletter: Newsletter, compose: Compose, contacts: Contacts, emails: EmailHistory, phone: Phone, settings: Settings,
   }
   const View = views[tab]
 

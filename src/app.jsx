@@ -5,7 +5,7 @@
 // Unknown pages (including the retired #basketball) fall back to home.
 const VALID_PAGES = [
   "home", "summerCamp", "winterCamp", "combine",
-  "coaches", "media", "privateTraining",
+  "coaches", "media", "privateTraining", "newsletter",
 ];
 
 const PAGE_TITLES = {
@@ -16,6 +16,7 @@ const PAGE_TITLES = {
   coaches: "Coaches — FOOTYUP",
   media: "Media — FOOTYUP",
   privateTraining: "Private Training — FOOTYUP",
+  newsletter: "Collegiate Combine Newsletter — FOOTYUP",
 };
 
 function readRoute() {
@@ -101,6 +102,7 @@ const App = () => {
     case "coaches": Page = window.Coaches; break;
     case "media": Page = window.Media; break;
     case "privateTraining": Page = window.PrivateTraining; break;
+    case "newsletter": Page = window.Newsletter; break;
     default: Page = window.Home;
   }
 
@@ -114,7 +116,7 @@ const App = () => {
         </div>
       )}
       <Page setPage={setPage} sub={route.sub} />
-      <Footer setPage={setPage} />
+      <Footer page={route.page} setPage={setPage} />
     </>
   );
 };

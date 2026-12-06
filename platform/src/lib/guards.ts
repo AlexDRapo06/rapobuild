@@ -17,6 +17,7 @@ export const RATE_LIMITS = {
   verifyCode: { limit: 10, windowSeconds: 600 },
   privateTraining: { limit: 5, windowSeconds: 3600 },
   waitlist: { limit: 10, windowSeconds: 3600 },
+  newsletter: { limit: 10, windowSeconds: 3600 },
   publicRead: { limit: 300, windowSeconds: 600 },
 } as const;
 

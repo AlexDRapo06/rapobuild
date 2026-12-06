@@ -326,6 +326,30 @@ async function waitlist(req: Request, deps: Deps): Promise<Response> {
   return json({ success: true })
 }
 
+const SiteNewsletter = z.object({
+  role: z.enum(["coach", "player"], { error: "Please choose Coach or Player." }),
+  name: need(120, "your name"),
+  email: Email,
+  phone: Phone,
+  website: z.string().max(500).optional(),
+})
+
+/**
+ * POST /api/site/newsletter: the collegiate combine newsletter sign-up. Saved
+ * as a contact tagged newsletter_coach or newsletter_player (Dashboard →
+ * Newsletter). Nothing is emailed, and consent stays as it was, so these
+ * contacts are left out of email sends unless an admin includes them.
+ */
+async function newsletter(req: Request, deps: Deps): Promise<Response> {
+  await enforceRateLimit(deps.db, deps.env, req, "newsletter")
+  const parsed = SiteNewsletter.safeParse(await readJson(req))
+  if (!parsed.success) return json({ error: zodMessage(parsed.error) }, 400)
+  const f = parsed.data
+  if (f.website) return json({ success: true })
+  await deps.db`select public.upsert_contact(${f.email}, ${f.name}, ${f.phone}, null, ${`newsletter_${f.role}`}, null)`
+  return json({ success: true })
+}
+
 /** POST /api/site/checkout-training: private-training package "Buy" buttons. */
 async function checkoutTraining(req: Request, deps: Deps): Promise<Response> {
   await enforceRateLimit(deps.db, deps.env, req, "checkout")
@@ -436,6 +460,7 @@ export async function site(req: Request, deps: Deps): Promise<Response> {
     if (action === "checkout-training" && req.method === "POST") return await checkoutTraining(req, deps)
     if (action === "waitlist" && (req.method === "GET" || req.method === "POST")) return await waitlist(req, deps)
     if (action === "catalog" && req.method === "GET") return await catalog(req, deps)
+    if (action === "newsletter" && req.method === "POST") return await newsletter(req, deps)
     throw new ApiError(404, "not_found", "Not found")
   } catch (err) {
     return siteError(err)
