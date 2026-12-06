@@ -629,6 +629,19 @@ const COACHES = [
   },
   {
     n: "04",
+    name: "JEFF KIRKLAND",
+    first: "JEFF",
+    last: "KIRKLAND",
+    title: "Summer Camp Director",
+    school: "STONEHAM HS",
+    level: "Varsity Head Coach",
+    role: "Summer Camp Director · Stoneham High Boys Soccer Head Coach",
+    bio: "Head Coach of Stoneham High School Boys Soccer since 2012. As a player, Jeff won a state championship with Stoneham High Varsity Boys Soccer in 2002, then played at Framingham State University from 2003 to 2007, captaining the Men's Soccer team in 2007.",
+    chips: ["STATE CHAMPION", "FRAMINGHAM STATE", "HEAD COACH"],
+    src: "public/uploads/images/Jeff Kirkland.jpeg",
+  },
+  {
+    n: "05",
     name: "ANTHONY RAPO",
     first: "ANTHONY",
     last: "RAPO",
@@ -641,7 +654,7 @@ const COACHES = [
     src: "public/uploads/images/Anthony Rap.jpeg",
   },
   {
-    n: "05",
+    n: "06",
     name: "BRYAN TORO",
     first: "BRYAN",
     last: "TORO",
@@ -654,7 +667,7 @@ const COACHES = [
     src: "public/uploads/images/Brian Toro.jpeg",
   },
   {
-    n: "06",
+    n: "07",
     name: "ANGEL ORTEZ",
     first: "ANGEL",
     last: "ORTEZ",
@@ -667,7 +680,7 @@ const COACHES = [
     src: "public/uploads/images/angel1.jpeg",
   },
   {
-    n: "07",
+    n: "08",
     name: "TJ KAHOLI",
     first: "TJ",
     last: "KAHOLI",
@@ -680,7 +693,7 @@ const COACHES = [
     src: "public/uploads/images/Tj Kaholi.jpeg",
   },
   {
-    n: "08",
+    n: "09",
     name: "ENZO GONCALVES",
     first: "ENZO",
     last: "GONCALVES",
@@ -693,7 +706,7 @@ const COACHES = [
     src: "public/uploads/images/Enzo Goncalves.png",
   },
   {
-    n: "09",
+    n: "10",
     name: "SEBASTIAN OTERO",
     first: "SEBASTIAN",
     last: "OTERO",
@@ -706,7 +719,7 @@ const COACHES = [
     src: "public/uploads/images/Sebastian Otero.png",
   },
   {
-    n: "10",
+    n: "11",
     name: "IAN HECKER",
     first: "IAN",
     last: "HECKER",
@@ -719,7 +732,7 @@ const COACHES = [
     src: "public/uploads/images/Ian Hecker.png",
   },
   {
-    n: "11",
+    n: "12",
     name: "AIDEN REILLY",
     first: "AIDEN",
     last: "REILLY",
@@ -732,7 +745,7 @@ const COACHES = [
     src: "public/uploads/images/Aiden Reilly.png",
   },
   {
-    n: "12",
+    n: "13",
     name: "JOSH PARTAL",
     first: "JOSH",
     last: "PARTAL",
@@ -745,7 +758,7 @@ const COACHES = [
     src: "public/uploads/images/Josh Partal.png",
   },
   {
-    n: "13",
+    n: "14",
     name: "ALEJANDRO PALACIO",
     first: "ALEJANDRO",
     last: "PALACIO",
@@ -758,7 +771,7 @@ const COACHES = [
     src: "public/uploads/images/Alejandro Palacio.png",
   },
   {
-    n: "14",
+    n: "15",
     name: "MIGUEL SOSA",
     first: "MIGUEL",
     last: "SOSA",
@@ -771,7 +784,7 @@ const COACHES = [
     src: "public/uploads/images/Miguel Sosa.png",
   },
   {
-    n: "15",
+    n: "16",
     name: "BEN MARRO-DAGATTI",
     first: "BEN",
     last: "MARRO-DAGATTI",
