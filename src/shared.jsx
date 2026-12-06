@@ -1,8 +1,7 @@
 // Shared components: Nav, Footer, AccentBanner, Button primitives, Image helper
 
 // `desktop: false` items are covered on desktop by the wordmark (Home), the
-// red CTA (Private Training) and the footer's newsletter strip (Newsletter),
-// which keeps the center row clear at 1024px.
+// red CTA (Private Training) and the home page's Newsletter button, which keeps the center row clear at 1024px.
 // The mobile menu always lists every item.
 const NAV_ITEMS = [
   { key: "home", label: "Home", desktop: false },
@@ -269,7 +268,7 @@ const AccentBanner = ({ children }) => (
 );
 
 // ---- FOOTER ---------------------------------------------------------------
-const Footer = ({ page, setPage }) => {
+const Footer = ({ setPage }) => {
   const Col = ({ title, children }) => (
     <div className="footer-col">
       <h3 className="eyebrow text-white/50 mb-3 lg:mb-5">{title}</h3>
@@ -285,8 +284,6 @@ const Footer = ({ page, setPage }) => {
   );
 
   return (
-    <>
-    {page !== "newsletter" && <NewsletterBand setPage={setPage} />}
     <footer className="bg-ink text-white">
       {/* Massive wordmark — barely visible */}
       <div className="px-5 lg:px-10 pt-20 lg:pt-24 overflow-hidden">
@@ -314,7 +311,7 @@ const Footer = ({ page, setPage }) => {
           <li className="flex items-center gap-2"><IconMapPin size={14} /> Greater Boston, MA</li>
         </Col>
         <Col title="Navigate">
-          {NAV_ITEMS.map((it) => (
+          {NAV_ITEMS.filter((it) => it.key !== "newsletter").map((it) => (
             <li key={it.key}><NavBtn to={it.key}>{it.label}</NavBtn></li>
           ))}
         </Col>
@@ -365,7 +362,6 @@ const Footer = ({ page, setPage }) => {
         }
       `}</style>
     </footer>
-    </>
   );
 };
 

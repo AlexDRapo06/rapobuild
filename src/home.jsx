@@ -760,6 +760,14 @@ const Home = ({ setPage }) => {
               <span>BOSTON COLLEGE COMBINE</span>
               <IconArrowRight size={18} className="arrow" />
             </button>
+            <button
+              type="button"
+              onClick={() => setPage("newsletter")}
+              className="upcoming__news-btn btn-arrow font-display tracking-wide px-5 py-3 text-[16px]"
+            >
+              <span>NEWSLETTER</span>
+              <IconArrowRight size={18} className="arrow" />
+            </button>
           </div>
 
           {/* Notify */}
@@ -868,6 +876,8 @@ const Home = ({ setPage }) => {
           .upcoming__chip--price { border-color: rgba(201,162,74,0.6); color: #E8C877; }
           .upcoming__gold-btn { background: transparent; color: #E8C877; border: 1px solid rgba(201,162,74,0.7); transition: background 200ms ease, color 200ms ease; }
           .upcoming__gold-btn:hover { background: #C9A24A; color: #111; }
+          .upcoming__news-btn { background: #fff; color: #111; border: 1px solid #fff; transition: background 200ms ease, color 200ms ease; }
+          .upcoming__news-btn:hover { background: transparent; color: #fff; }
         `}</style>
       </section>
 

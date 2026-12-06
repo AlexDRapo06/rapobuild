@@ -116,7 +116,7 @@ const App = () => {
         </div>
       )}
       <Page setPage={setPage} sub={route.sub} />
-      <Footer page={route.page} setPage={setPage} />
+      <Footer setPage={setPage} />
     </>
   );
 };

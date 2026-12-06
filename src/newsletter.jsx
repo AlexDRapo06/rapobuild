@@ -192,27 +192,4 @@ const Newsletter = ({ sub }) => {
   );
 };
 
-// A strip at the top of the footer on every other page, pointing to #newsletter.
-const NewsletterBand = ({ setPage }) => (
-  <section className="bg-smoke text-ink border-t border-ash px-5 lg:px-10 py-12 lg:py-14">
-    <div className="max-w-[1200px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-      <div>
-        <div className="font-cond font-bold uppercase tracking-[0.2em] text-[12px]" style={{ color: "#D2122E" }}>Newsletter</div>
-        <h2 className="font-display mt-2 leading-[0.95]" style={{ fontSize: "clamp(1.9rem, 4vw, 3rem)" }}>
-          STAY UP TO DATE ON COLLEGIATE COMBINES.
-        </h2>
-        <p className="mt-2 text-[15px] text-fog">Combine info from all over the country, for coaches and players.</p>
-      </div>
-      <button
-        type="button"
-        onClick={() => setPage("newsletter")}
-        className="btn-arrow shrink-0 justify-center font-display text-[20px] bg-blood text-white hover:bg-blood-dark px-7 py-4"
-      >
-        <span>SUBSCRIBE</span>
-        <IconArrowRight size={18} className="arrow" />
-      </button>
-    </div>
-  </section>
-);
-
-Object.assign(window, { Newsletter, NewsletterForm, NewsletterBand, CoachPerks });
+Object.assign(window, { Newsletter, NewsletterForm, CoachPerks });
