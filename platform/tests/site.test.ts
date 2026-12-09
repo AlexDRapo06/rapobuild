@@ -337,6 +337,7 @@ describe("site adapter: newsletter", () => {
     const coach = { role: "coach", name: "Casey Coach", email: "Casey@College.test ", phone: "(617) 555-0150" };
     expect(await (await siteCall(post("/api/site/newsletter", coach))).json()).toEqual({ success: true });
     expect(await (await siteCall(post("/api/site/newsletter", { role: "player", name: "Pat Player", email: "pat@example.test", phone: "617-555-0151" }))).json()).toEqual({ success: true });
+    expect(await (await siteCall(post("/api/site/newsletter", { role: "parent", name: "Robin Parent", email: "robin@example.test", phone: "617-555-0153" }))).json()).toEqual({ success: true });
 
     // Phone is required, role must be coach or player, and bots filling the honeypot are dropped.
     expect((await siteCall(post("/api/site/newsletter", { ...coach, email: "nophone@example.test", phone: "" }))).status).toBe(400);
@@ -345,7 +346,7 @@ describe("site adapter: newsletter", () => {
 
     const [saved] = await db`select name, phone, sources, consent from public.contacts where email = 'casey@college.test'`;
     expect(saved).toMatchObject({ name: "Casey Coach", phone: "(617) 555-0150", sources: ["newsletter_coach"], consent: "unknown" });
-    expect(await countRows(db, "contacts")).toBe(2);
+    expect(await countRows(db, "contacts")).toBe(3);
 
     // An existing contact keeps their history and gains the newsletter tag.
     await siteCall(post("/api/site/inquiry", { name: "Jo Parent", email: "jo@example.test", phone: "617-555-0152" }));
@@ -358,7 +359,7 @@ describe("site adapter: newsletter", () => {
     const { token } = signDevToken(deps, { id: user!.id, email: user!.email });
     const res = await call(deps, admin, new Request("https://footyupp.test/api/admin/newsletter", { headers: { authorization: `Bearer ${token}` } }));
     const { signups } = (await res.json()) as { signups: { email: string; role: string; phone: string }[] };
-    expect(signups.map((s) => [s.email, s.role]).sort()).toEqual([["casey@college.test", "coach"], ["jo@example.test", "player"], ["pat@example.test", "player"]]);
+    expect(signups.map((s) => [s.email, s.role]).sort()).toEqual([["casey@college.test", "coach"], ["jo@example.test", "player"], ["pat@example.test", "player"], ["robin@example.test", "parent"]]);
   });
 });
 

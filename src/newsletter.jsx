@@ -1,6 +1,6 @@
-// NEWSLETTER — collegiate combine updates for coaches and players.
+// NEWSLETTER — collegiate combine updates for coaches, players and parents.
 //
-// The page lives at #newsletter (or #newsletter/coach, #newsletter/player to
+// The page lives at #newsletter (or #newsletter/coach, #newsletter/player, #newsletter/parent to
 // preselect a role, handy for links sent to coaches). Sign-ups are saved to the
 // admin dashboard's Newsletter tab via POST /api/site/newsletter.
 
@@ -23,10 +23,11 @@ const CoachPerks = ({ dark = false, className = "" }) => (
 const RoleToggle = ({ value, onChange }) => (
   <fieldset className="flex flex-col gap-2">
     <legend className="font-cond font-bold uppercase tracking-[0.1em] text-[12px] text-ink mb-2">I am a *</legend>
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-3 gap-2 sm:gap-3">
       {[
         { id: "coach", label: "COACH" },
         { id: "player", label: "PLAYER" },
+        { id: "parent", label: "PARENT" },
       ].map((r) => {
         const active = value === r.id;
         return (
@@ -60,7 +61,7 @@ const NewsletterForm = ({ initialRole = "" }) => {
   const onSubmit = async (e) => {
     e.preventDefault();
     if (loading) return;
-    if (!form.role) { setError("Please choose Coach or Player."); return; }
+    if (!form.role) { setError("Please choose Coach, Player or Parent."); return; }
     setLoading(true);
     setError("");
     try {
@@ -124,11 +125,11 @@ const NewsletterForm = ({ initialRole = "" }) => {
 const NEWSLETTER_POINTS = [
   { icon: IconCalendar, title: "Combine dates", body: "Upcoming collegiate combines and when registration opens." },
   { icon: IconMapPin, title: "All over the country", body: "Combine info from coast to coast, not just Boston." },
-  { icon: IconUsers, title: "Coaches & players", body: "One list for the college coaches who attend and the players who compete." },
+  { icon: IconUsers, title: "Coaches, players & parents", body: "One list for the college coaches who attend, the players who compete and their families." },
 ];
 
 const Newsletter = ({ sub }) => {
-  const initialRole = sub === "coach" || sub === "player" ? sub : "";
+  const initialRole = ["coach", "player", "parent"].includes(sub) ? sub : "";
   return (
     <main id="main">
       {/* HERO */}

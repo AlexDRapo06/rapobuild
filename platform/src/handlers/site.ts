@@ -327,7 +327,7 @@ async function waitlist(req: Request, deps: Deps): Promise<Response> {
 }
 
 const SiteNewsletter = z.object({
-  role: z.enum(["coach", "player"], { error: "Please choose Coach or Player." }),
+  role: z.enum(["coach", "player", "parent"], { error: "Please choose Coach, Player or Parent." }),
   name: need(120, "your name"),
   email: Email,
   phone: Phone,
@@ -336,7 +336,7 @@ const SiteNewsletter = z.object({
 
 /**
  * POST /api/site/newsletter: the collegiate combine newsletter sign-up. Saved
- * as a contact tagged newsletter_coach or newsletter_player (Dashboard →
+ * as a contact tagged newsletter_coach, newsletter_player or newsletter_parent (Dashboard →
  * Newsletter). Nothing is emailed, and consent stays as it was, so these
  * contacts are left out of email sends unless an admin includes them.
  */

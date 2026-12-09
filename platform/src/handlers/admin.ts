@@ -152,10 +152,10 @@ async function newsletter(req: Request, deps: Deps) {
     user,
     (tx) => tx`
       select c.id, c.name, c.email, c.phone,
-             case when 'newsletter_coach' = any(c.sources) then 'coach' else 'player' end as role,
+             case when 'newsletter_coach' = any(c.sources) then 'coach' when 'newsletter_parent' = any(c.sources) then 'parent' else 'player' end as role,
              c.created_at, c.updated_at
         from public.contacts c
-       where c.sources && array['newsletter_coach', 'newsletter_player']
+       where c.sources && array['newsletter_coach', 'newsletter_player', 'newsletter_parent']
        order by c.created_at desc`,
   );
   return json({ signups: rows });

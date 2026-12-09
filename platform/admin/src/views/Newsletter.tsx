@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react"
-import { CalendarPlusIcon, CheckIcon, DownloadIcon, GraduationCapIcon, LinkIcon, NewspaperIcon, SearchIcon, UserRoundIcon, UsersIcon } from "lucide-react"
+import { CheckIcon, DownloadIcon, GraduationCapIcon, HeartHandshakeIcon, LinkIcon, NewspaperIcon, SearchIcon, UserRoundIcon, UsersIcon } from "lucide-react"
 
 import type { Api } from "../api"
 import { downloadCsv, stamp, type Column } from "../csv"
@@ -16,7 +16,8 @@ import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
-const ROLE_LABEL: Record<NewsletterSignup["role"], string> = { coach: "Coach", player: "Player" }
+const ROLE_LABEL: Record<NewsletterSignup["role"], string> = { coach: "Coach", player: "Player", parent: "Parent" }
+const ROLE_BADGE = { coach: "info-light", player: "success-light", parent: "warning-light" } as const
 
 const CSV: Column<NewsletterSignup>[] = [
   { header: "Name", value: (s) => s.name },
@@ -30,12 +31,11 @@ const FILTERS = [
   { id: "", label: "Everyone" },
   { id: "coach", label: "Coaches" },
   { id: "player", label: "Players" },
+  { id: "parent", label: "Parents" },
 ] as const
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
-
 function RoleBadge({ role }: { role: NewsletterSignup["role"] }) {
-  return <Badge variant={role === "coach" ? "info-light" : "success-light"}>{ROLE_LABEL[role]}</Badge>
+  return <Badge variant={ROLE_BADGE[role]}>{ROLE_LABEL[role]}</Badge>
 }
 
 export function Newsletter({ api, onExpired, refreshKey }: { api: Api; onExpired: () => void; refreshKey: number }) {
@@ -55,12 +55,11 @@ export function Newsletter({ api, onExpired, refreshKey }: { api: Api; onExpired
     })
   }, [rows, search, role])
   const { rows: visible, pager } = usePager(filtered, "newsletter", `${search}|${role}`)
-  const weekAgo = Date.now() - WEEK_MS
   const counts = {
     total: rows.length,
     coach: rows.filter((s) => s.role === "coach").length,
     player: rows.filter((s) => s.role === "player").length,
-    week: rows.filter((s) => new Date(s.created_at).getTime() >= weekAgo).length,
+    parent: rows.filter((s) => s.role === "parent").length,
   }
 
   const link = `${window.location.origin}/#newsletter`
@@ -78,7 +77,7 @@ export function Newsletter({ api, onExpired, refreshKey }: { api: Api; onExpired
     <div className="space-y-6">
       <PageHeader
         title="Newsletter"
-        description="Coaches and players who signed up for collegiate combine updates on the website. Their name, email and phone land here automatically."
+        description="Coaches, players and parents who signed up for collegiate combine updates on the website. Their name, email and phone land here automatically."
         actions={
           <>
             <Button variant="outline" onClick={copyLink}>{copied ? <CheckIcon /> : <LinkIcon />} {copied ? "Link copied" : "Copy sign-up link"}</Button>
@@ -91,7 +90,7 @@ export function Newsletter({ api, onExpired, refreshKey }: { api: Api; onExpired
         <StatCard label="All sign-ups" value={counts.total} icon={UsersIcon} tone="brand" />
         <StatCard label="Coaches" value={counts.coach} icon={GraduationCapIcon} tone="info" />
         <StatCard label="Players" value={counts.player} icon={UserRoundIcon} />
-        <StatCard label="New this week" value={counts.week} icon={CalendarPlusIcon} tone="warning" hint="Last 7 days" />
+        <StatCard label="Parents" value={counts.parent} icon={HeartHandshakeIcon} tone="warning" />
       </div>
 
       <Card className="gap-0 overflow-hidden py-0">
@@ -124,7 +123,7 @@ export function Newsletter({ api, onExpired, refreshKey }: { api: Api; onExpired
             title={rows.length ? "Nobody matches this search" : "No sign-ups yet"}
             action={!rows.length ? <Button variant="outline" onClick={copyLink}><LinkIcon /> Copy sign-up link</Button> : undefined}
           >
-            {!rows.length && "Share the sign-up link with coaches and players. Everyone who signs up shows up here."}
+            {!rows.length && "Share the sign-up link with coaches, players and parents. Everyone who signs up shows up here."}
           </EmptyState>
         ) : (
           <>

@@ -21,6 +21,7 @@ const MARKER = "data_load:2026-11-10-boston-combine";
 const DATES_MARKER = "data_load:2026-11-11-combine-back-to-july";
 const MIDDLESEX_MARKER = "data_load:2026-11-19-middlesex-summer";
 const TABOR_MARKER = "data_load:2026-11-22-tabor-summer";
+const BROOKS_RIVIER_MARKER = "data_load:2026-12-08-brooks-price-rivier-dates";
 // Only the camps that changed, so dashboard edits to the others are kept.
 const CHANGED_CAMPS = ["winter_walpole", "winter_sudbury", "brooks_2027"];
 
@@ -118,6 +119,29 @@ try {
       for (const line of await upsertCamps(tx, tabor)) console.log(`[season data] Saved ${line}`);
       await tx`insert into public.settings (key, value) values (${TABOR_MARKER}, ${tx.json({ loadedAt: new Date().toISOString() })})`;
     });
+  }
+  // Dec 8, 2026: Brooks School weeks drop to $600, and Rivier moves to
+  // Aug 2–6, 2027. Only those fields change, so other dashboard edits are kept.
+  const [brDone] = await sql<{ value: unknown }[]>`select value from public.settings where key = ${BROOKS_RIVIER_MARKER}`;
+  if (brDone) {
+    console.log(`[season data] Brooks price / Rivier dates already loaded (${JSON.stringify(brDone.value)}).`);
+  } else {
+    const brooks = allCamps.camps.find((c) => c.slug === "brooks_2027");
+    const rivier = allCamps.camps.find((c) => c.slug === "rivier_2027")?.sessions.find((s) => s.slug === "full");
+    if (!brooks || !rivier) {
+      console.error("[season data] data/camps.json is missing brooks_2027 or rivier_2027/full");
+      process.exit(1);
+    }
+    await sql.begin(async (tx) => {
+      for (const s of brooks.sessions) {
+        await tx`update public.sessions set name = ${s.name}, price_cents = ${s.priceCents}
+                 where slug = ${s.slug} and camp_id = (select id from public.camps where slug = 'brooks_2027')`;
+      }
+      await tx`update public.sessions set name = ${rivier.name}, starts_on = ${rivier.startsOn ?? null}, ends_on = ${rivier.endsOn ?? null}
+               where slug = 'full' and camp_id = (select id from public.camps where slug = 'rivier_2027')`;
+      await tx`insert into public.settings (key, value) values (${BROOKS_RIVIER_MARKER}, ${tx.json({ loadedAt: new Date().toISOString() })})`;
+    });
+    console.log("[season data] Brooks weeks set to $600; Rivier set to Aug 2–6, 2027.");
   }
 } finally {
   await sql.end();
