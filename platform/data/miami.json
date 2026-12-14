@@ -1,5 +1,5 @@
 {
-  "_note": "Boston College Combine at Middlesex School, Concord, MA (replaces the Miami combine; the file, slug and 'miami' tables keep their old names). July 9-11, 2027, 9 AM-1 PM, ages 14-18, $800 flat. One combine for everyone: boys and girls register into their own group on the same dates. Open to the public now (publicOpensAt = opensAt, so no access-code window); closes when the combine starts. Edit everything in Dashboard -> Settings -> College Combine.",
+  "_note": "Boston College Combine at Middlesex School, Concord, MA (replaces the Miami combine; the file, slug and 'miami' tables keep their old names). July 9-11, 2027, 9 AM-1 PM, ages 14-18, $600 flat; teams pay $500 per player with a team code (a College Combine promo code in Dashboard -> Settings -> Discounts). One combine for everyone: boys and girls register into their own group on the same dates. Open to the public now (publicOpensAt = opensAt, so no access-code window); closes when the combine starts. Edit everything in Dashboard -> Settings -> College Combine.",
   "camp": {
     "slug": "miami_combine_2027",
     "name": "FOOTYUP Boston College Combine 2027 — Middlesex School",
@@ -19,7 +19,7 @@
     "reservedTotal": 0,
     "reservedUntil": null,
     "priceTiers": [
-      { "until": null, "cents": 80000 }
+      { "until": null, "cents": 60000 }
     ],
     "positions": ["Goalkeeper", "Center Back", "Outside Back", "Defensive Midfielder", "Central Midfielder", "Attacking Midfielder", "Winger", "Striker"],
     "shirtSizes": ["Youth L", "Adult XS", "Adult S", "Adult M", "Adult L", "Adult XL", "Adult XXL"],
@@ -38,8 +38,8 @@
       "dailyStartTime": "09:00",
       "dailyEndTime": "13:00",
       "reservedForCodeHolders": 0,
-      "priceCodeHolderCents": 80000,
-      "pricePublicCents": 80000,
+      "priceCodeHolderCents": 60000,
+      "pricePublicCents": 60000,
       "open": true
     },
     {
@@ -53,8 +53,8 @@
       "dailyStartTime": "09:00",
       "dailyEndTime": "13:00",
       "reservedForCodeHolders": 0,
-      "priceCodeHolderCents": 80000,
-      "pricePublicCents": 80000,
+      "priceCodeHolderCents": 60000,
+      "pricePublicCents": 60000,
       "open": true
     }
   ]

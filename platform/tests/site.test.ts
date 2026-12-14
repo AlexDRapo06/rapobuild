@@ -192,7 +192,7 @@ describe("site adapter: Miami", () => {
     expect(res.status).toBe(200);
     const { url } = (await res.json()) as { url: string };
     const mock = deps.payments.sessions.get(sessionIdFrom(url))!;
-    expect(mock.amountTotal).toBe(80000);
+    expect(mock.amountTotal).toBe(60000);
     expect(mock.input.cancelUrl).toBe("https://footyupp.test/cancel?camp=combine");
     expect(mock.input.customFields!.map((f) => f.key)).toEqual(["emergency_phone", "short_size"]);
 
@@ -207,6 +207,48 @@ describe("site adapter: Miami", () => {
       shirt_size: "Adult S", parent_first_name: "Morgan", parent_last_name: "Brooks", ship_state: "FL",
     });
     expect(reg!.extra).toMatchObject({ gradYear: "2028" });
+  });
+
+  it("charges the $500 team rate with the team code (any letter case) and records it on the payment", async () => {
+    await miamiCodeWindow();
+    // Same code the season data load creates: $100 off, College Combine only.
+    await db`insert into public.promo_codes (code, description, kind, amount, scope) values ('FOOTYUP2027', 'Team rate', 'amount', 10000, 'miami')`;
+    const body = (await (await siteCall(get("/api/site/catalog"))).json()) as any;
+    expect(body.forms.miami.promoCodes).toBe(true);
+
+    const res = await siteCall(post("/api/site/checkout", { ...miamiForm, promoCode: " Footyup2027 " }));
+    expect(res.status).toBe(200);
+    const { url } = (await res.json()) as { url: string };
+    const mock = deps.payments.sessions.get(sessionIdFrom(url))!;
+    expect(mock.amountTotal).toBe(50000);
+    expect(mock.input.lines[0]!.name).toContain("code FOOTYUP2027");
+
+    await pay(url);
+    const [payment] = await db`
+      select p.amount_total_cents, p.promo_discount_cents, c.code
+        from public.payments p join public.promo_codes c on c.id = p.promo_code_id`;
+    expect(payment).toMatchObject({ amount_total_cents: 50000, promo_discount_cents: 10000, code: "FOOTYUP2027" });
+  });
+
+  it("rejects a wrong team code without starting a checkout, and the team code doesn't work for camps", async () => {
+    await miamiCodeWindow();
+    await db`insert into public.promo_codes (code, kind, amount, scope) values ('FOOTYUP2027', 'amount', 10000, 'miami')`;
+    const sessionsBefore = deps.payments.sessions.size;
+    let res = await siteCall(post("/api/site/checkout", { ...miamiForm, promoCode: "NOTACODE" }));
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { error: string }).error).toBe("That promo code isn't valid.");
+    expect(deps.payments.sessions.size).toBe(sessionsBefore);
+    expect((await db`select count(*)::int as n from public.holds where miami_group is not null and status = 'active'`)[0]!.n).toBe(0);
+
+    res = await siteCall(post("/api/site/checkout", { ...campForm, promoCode: "FOOTYUP2027" }));
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { error: string }).error).toBe("That promo code doesn't apply to what you selected.");
+
+    // An empty box is ignored: full $600.
+    res = await siteCall(post("/api/site/checkout", { ...miamiForm, promoCode: "" }));
+    expect(res.status).toBe(200);
+    const { url } = (await res.json()) as { url: string };
+    expect(deps.payments.sessions.get(sessionIdFrom(url))!.amountTotal).toBe(60000);
   });
 
   it("enforces the combine's age range", async () => {
@@ -369,7 +411,7 @@ describe("site adapter: catalog", () => {
     const body = (await (await siteCall(get("/api/site/catalog"))).json()) as any;
     expect(body.camps.arlington_catholic_2027.sessions.summer).toMatchObject({ price: 525, spotsLeft: 30, minAge: 6, maxAge: 13, open: true });
     expect(body.camps.watertown_2027.sessions.both).toMatchObject({ price: 830 });
-    expect(body.miami).toMatchObject({ id: "miami_combine_2027", price: 800, gated: false });
+    expect(body.miami).toMatchObject({ id: "miami_combine_2027", price: 600, gated: false });
     expect(body.miami.priceTiers).toHaveLength(1);
     expect(body.miami.options.positions).toContain("Winger");
     expect(body.trainingPackages.group2_7).toMatchObject({ price: 1000 });

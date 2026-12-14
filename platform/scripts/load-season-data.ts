@@ -22,6 +22,9 @@ const DATES_MARKER = "data_load:2026-11-11-combine-back-to-july";
 const MIDDLESEX_MARKER = "data_load:2026-11-19-middlesex-summer";
 const TABOR_MARKER = "data_load:2026-11-22-tabor-summer";
 const BROOKS_RIVIER_MARKER = "data_load:2026-12-08-brooks-price-rivier-dates";
+const COMBINE_PRICE_MARKER = "data_load:2026-12-14-combine-600-team-code";
+// The combine's team code: $100 off the $600 price, so teams pay $500 a player.
+const TEAM_CODE = { code: "FOOTYUP2027", amountCents: 10000, description: "College Combine team rate: $500 per player ($100 off $600)" };
 // Only the camps that changed, so dashboard edits to the others are kept.
 const CHANGED_CAMPS = ["winter_walpole", "winter_sudbury", "brooks_2027"];
 
@@ -142,6 +145,41 @@ try {
       await tx`insert into public.settings (key, value) values (${BROOKS_RIVIER_MARKER}, ${tx.json({ loadedAt: new Date().toISOString() })})`;
     });
     console.log("[season data] Brooks weeks set to $600; Rivier set to Aug 2–6, 2027.");
+  }
+
+  // Dec 14, 2026: the College Combine drops to $600 (both groups, and the price
+  // step), and teams get $500 a player with the FOOTYUP2027 code (a "College
+  // Combine only" promo code, $100 off). Only the prices change, so other
+  // combine settings are kept; the code is added only if it doesn't exist yet,
+  // so a code already edited in the dashboard is left alone. Players who
+  // already paid keep what they paid.
+  const [combineDone] = await sql<{ value: unknown }[]>`select value from public.settings where key = ${COMBINE_PRICE_MARKER}`;
+  if (combineDone) {
+    console.log(`[season data] Combine $600 / team code already loaded (${JSON.stringify(combineDone.value)}).`);
+  } else {
+    const tiers = miami.event.priceTiers ?? [];
+    const groupPrices = miami.groups.map((g) => ({ grp: g.grp, codeHolder: g.priceCodeHolderCents ?? null, public: g.pricePublicCents ?? null }));
+    if (tiers.length !== 1 || tiers[0]!.cents !== 60000 || groupPrices.some((g) => g.codeHolder !== 60000 || g.public !== 60000)) {
+      console.error("[season data] data/miami.json doesn't have the $600 combine price everywhere; nothing was changed.");
+      process.exit(1);
+    }
+    if (TEAM_CODE.amountCents >= tiers[0]!.cents) {
+      console.error("[season data] The team code discount must be less than the combine price; nothing was changed.");
+      process.exit(1);
+    }
+    await sql.begin(async (tx) => {
+      await tx`update public.miami_event set price_tiers = ${tx.json(tiers)}`;
+      for (const g of groupPrices) {
+        const updated = await tx`update public.miami_groups set price_code_holder_cents = ${g.codeHolder}, price_public_cents = ${g.public} where grp = ${g.grp} returning grp`;
+        if (updated.length !== 1) throw new Error(`Combine group '${g.grp}' is missing from the database`);
+      }
+      await tx`
+        insert into public.promo_codes (code, description, kind, amount, scope, active)
+        values (${TEAM_CODE.code}, ${TEAM_CODE.description}, 'amount', ${TEAM_CODE.amountCents}, 'miami', true)
+        on conflict (code) do nothing`;
+      await tx`insert into public.settings (key, value) values (${COMBINE_PRICE_MARKER}, ${tx.json({ loadedAt: new Date().toISOString() })})`;
+    });
+    console.log(`[season data] Combine set to $600; team code ${TEAM_CODE.code} ($100 off, College Combine only) is in place.`);
   }
 } finally {
   await sql.end();

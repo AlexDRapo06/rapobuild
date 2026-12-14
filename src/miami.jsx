@@ -28,6 +28,13 @@ const MIAMI_POSITIONS = [
   "Central Midfielder", "Attacking Midfielder", "Winger", "Striker",
 ];
 const MIAMI_GRAD_YEARS = ["2027", "2028", "2029", "2030", "2031", "2032"];
+
+// Team rate. Teams pay this per player by entering their team code
+// in the form's Team / Promo Code box. The code is a "College Combine only"
+// promo code in Dashboard → Settings → Discounts ($100 off the $600 price), and
+// that is what checkout charges; this number is only the page's wording. The
+// box and the team-rate lines show only while a combine code is active there.
+const MIAMI_TEAM_PRICE = 500;
 const US_STATES = [
   ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"],
   ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"],
@@ -207,7 +214,7 @@ const MiamiForm = ({ camp, price, accessCode, session, setSession, onCodeRejecte
     heightFt: "", heightIn: "", weight: "", position: "", club: "", clothingSize: "", shortSize: "",
     parentName: offer ? offer.parent.name : "", parentEmail: offer ? offer.parent.email : "",
     parentPhone: offer ? offer.parent.phone : "", emergencyPhone: "",
-    address1: "", address2: "", city: "", state: "", zip: "",
+    address1: "", address2: "", city: "", state: "", zip: "", promoCode: "",
   });
   const [waiverAccepted, setWaiverAccepted] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -217,7 +224,8 @@ const MiamiForm = ({ camp, price, accessCode, session, setSession, onCodeRejecte
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const selected = camp.sessions.find((s) => s.value === session);
   const isFull = !offer && !!selected && (selected.full || fullNow === session);
-  const { waiver, waiverRequired } = siteForm("miami");
+  const { waiver, waiverRequired, promoCodes } = siteForm("miami");
+  const promoCode = promoCodes ? form.promoCode.trim() : "";
   const options = window.MIAMI_OPTIONS || {};
   const shirtSizes = options.clothingSizes && options.clothingSizes.length ? options.clothingSizes : MIAMI_SIZES;
   const shortSizes = options.shortSizes && options.shortSizes.length ? options.shortSizes : MIAMI_SIZES;
@@ -237,7 +245,7 @@ const MiamiForm = ({ camp, price, accessCode, session, setSession, onCodeRejecte
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          campId: camp.id, session, accessCode, ...form,
+          campId: camp.id, session, accessCode, ...form, promoCode: promoCode || undefined,
           ...(waiver ? { waiverId: waiver.id, waiverAccepted } : {}),
           ...(offer ? { waitlistToken: offer.token } : {}),
         }),
@@ -333,6 +341,12 @@ const MiamiForm = ({ camp, price, accessCode, session, setSession, onCodeRejecte
         </div>
       </MiamiFieldset>
 
+      {promoCodes && (
+        <MiamiFieldset n="05" title="Team Code" note={`Registering with a team? Enter your team code to pay ${formatUSD(MIAMI_TEAM_PRICE)} per player. Your discount shows on the payment page.`}>
+          <Field id="m-promoCode" label="Team / Promo Code" optional autoComplete="off" maxLength={40} value={form.promoCode} onChange={set("promoCode")} />
+        </MiamiFieldset>
+      )}
+
       {waiver && (
         <WaiverAcceptance id="m-waiver" waiver={waiver} required={waiverRequired} checked={waiverAccepted} onChange={setWaiverAccepted} />
       )}
@@ -344,7 +358,7 @@ const MiamiForm = ({ camp, price, accessCode, session, setSession, onCodeRejecte
           className="btn-arrow w-full justify-center font-display text-[22px] bg-blood text-white hover:bg-blood-dark py-5"
           style={{ opacity: loading ? 0.6 : 1 }}
         >
-          <span>{loading ? "REDIRECTING TO CHECKOUT…" : selected ? `CONTINUE TO PAYMENT — ${formatUSD(price)}` : "CONTINUE TO PAYMENT"}</span>
+          <span>{loading ? "REDIRECTING TO CHECKOUT…" : selected && !promoCode ? `CONTINUE TO PAYMENT — ${formatUSD(price)}` : "CONTINUE TO PAYMENT"}</span>
           <IconArrowRight size={20} className="arrow" />
         </button>
         {error && (
@@ -744,6 +758,11 @@ const MiamiCombine = ({ setPage }) => {
           <p className="mt-5 text-center text-[14px] text-fog">
             One price, everything included — training, VALD testing, player profile and your custom kit.
           </p>
+          {siteForm("miami").promoCodes && (
+            <p className="mt-2 text-center text-[14px] text-ink font-semibold">
+              Registering with a team? Teams pay {formatUSD(MIAMI_TEAM_PRICE)} per player with a team code.
+            </p>
+          )}
         </div>
       </section>
 

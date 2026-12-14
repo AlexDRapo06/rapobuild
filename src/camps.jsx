@@ -369,7 +369,7 @@ const CAMP_LIST = [
     name: "Boston College Combine",
     place: "BOSTON",
     region: "Middlesex School · Ages 14–18",
-    cardNote: "July 9–11 · 9 AM–1 PM · $800",
+    cardNote: "July 9–11 · 9 AM–1 PM · $600",
     venue: "Middlesex School",
     venueShort: "Middlesex School",
     address: "Concord, MA",
@@ -386,7 +386,7 @@ const CAMP_LIST = [
     gated: false,
     // One flat price (the dashboard's Combine price steps replace it).
     priceTiers: [
-      { price: 800, label: "Through July 8" },
+      { price: 600, label: "Through July 8" },
     ],
     // One combine for everyone. Boys and girls still register into their own
     // group (the database tracks spots per group), on the same dates.
