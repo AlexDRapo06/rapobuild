@@ -31,13 +31,14 @@
       "host": "Sudbury Fieldhouse, Sudbury, MA",
       "kind": "winter",
       "siteRoute": "winterCamp",
+      "_note": "Dec 17, 2026: Monday Dec 28 and Wednesday Dec 30 only, $125 a day. Full camp, Tue and Thu closed (kept so past registrations stay linked).",
       "sortOrder": 2,
       "sessions": [
-        { "slug": "full", "name": "Full Camp · Dec 28–31, 2026 · 9 AM–1 PM", "startsOn": "2026-12-28", "endsOn": "2026-12-31", "startTime": "09:00", "location": "Sudbury Fieldhouse, Sudbury, MA", "ageMin": 7, "ageMax": 16, "priceCents": 47500, "sortOrder": 1 },
+        { "slug": "full", "status": "closed", "name": "Full Camp · Dec 28–31, 2026 · 9 AM–1 PM", "startsOn": "2026-12-28", "endsOn": "2026-12-31", "startTime": "09:00", "location": "Sudbury Fieldhouse, Sudbury, MA", "ageMin": 7, "ageMax": 16, "priceCents": 47500, "sortOrder": 1 },
         { "slug": "dec28", "name": "Single Day · Mon Dec 28, 2026 · 9 AM–1 PM", "startsOn": "2026-12-28", "endsOn": "2026-12-28", "startTime": "09:00", "location": "Sudbury Fieldhouse, Sudbury, MA", "ageMin": 7, "ageMax": 16, "priceCents": 12500, "sortOrder": 2 },
-        { "slug": "dec29", "name": "Single Day · Tue Dec 29, 2026 · 9 AM–1 PM", "startsOn": "2026-12-29", "endsOn": "2026-12-29", "startTime": "09:00", "location": "Sudbury Fieldhouse, Sudbury, MA", "ageMin": 7, "ageMax": 16, "priceCents": 12500, "sortOrder": 3 },
+        { "slug": "dec29", "status": "closed", "name": "Single Day · Tue Dec 29, 2026 · 9 AM–1 PM", "startsOn": "2026-12-29", "endsOn": "2026-12-29", "startTime": "09:00", "location": "Sudbury Fieldhouse, Sudbury, MA", "ageMin": 7, "ageMax": 16, "priceCents": 12500, "sortOrder": 3 },
         { "slug": "dec30", "name": "Single Day · Wed Dec 30, 2026 · 9 AM–1 PM", "startsOn": "2026-12-30", "endsOn": "2026-12-30", "startTime": "09:00", "location": "Sudbury Fieldhouse, Sudbury, MA", "ageMin": 7, "ageMax": 16, "priceCents": 12500, "sortOrder": 4 },
-        { "slug": "dec31", "name": "Single Day · Thu Dec 31, 2026 · 9 AM–1 PM", "startsOn": "2026-12-31", "endsOn": "2026-12-31", "startTime": "09:00", "location": "Sudbury Fieldhouse, Sudbury, MA", "ageMin": 7, "ageMax": 16, "priceCents": 12500, "sortOrder": 5 }
+        { "slug": "dec31", "status": "closed", "name": "Single Day · Thu Dec 31, 2026 · 9 AM–1 PM", "startsOn": "2026-12-31", "endsOn": "2026-12-31", "startTime": "09:00", "location": "Sudbury Fieldhouse, Sudbury, MA", "ageMin": 7, "ageMax": 16, "priceCents": 12500, "sortOrder": 5 }
       ]
     },
     {

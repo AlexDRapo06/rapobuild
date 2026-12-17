@@ -23,6 +23,7 @@ const MIDDLESEX_MARKER = "data_load:2026-11-19-middlesex-summer";
 const TABOR_MARKER = "data_load:2026-11-22-tabor-summer";
 const BROOKS_RIVIER_MARKER = "data_load:2026-12-08-brooks-price-rivier-dates";
 const COMBINE_PRICE_MARKER = "data_load:2026-12-14-combine-600-team-code";
+const SUDBURY_DAYS_MARKER = "data_load:2026-12-17-sudbury-mon-wed-only";
 // The combine's team code: $100 off the $600 price, so teams pay $500 a player.
 const TEAM_CODE = { code: "FOOTYUP2027", amountCents: 10000, description: "College Combine team rate: $500 per player ($100 off $600)" };
 // Only the camps that changed, so dashboard edits to the others are kept.
@@ -180,6 +181,32 @@ try {
       await tx`insert into public.settings (key, value) values (${COMBINE_PRICE_MARKER}, ${tx.json({ loadedAt: new Date().toISOString() })})`;
     });
     console.log(`[season data] Combine set to $600; team code ${TEAM_CODE.code} ($100 off, College Combine only) is in place.`);
+  }
+
+  // Dec 17, 2026: Sudbury winter camp runs Monday Dec 28 and Wednesday Dec 30
+  // only, $125 a day. The full-camp ($475), Tuesday and Thursday sessions are
+  // closed (not deleted, so anyone already registered stays linked); Monday and
+  // Wednesday are kept open at $125. Only status and price change.
+  const [sudburyDone] = await sql<{ value: unknown }[]>`select value from public.settings where key = ${SUDBURY_DAYS_MARKER}`;
+  if (sudburyDone) {
+    console.log(`[season data] Sudbury Mon/Wed-only already loaded (${JSON.stringify(sudburyDone.value)}).`);
+  } else {
+    const sudbury = allCamps.camps.find((c) => c.slug === "winter_sudbury");
+    const open = sudbury?.sessions.filter((s) => s.status === "open") ?? [];
+    const closed = sudbury?.sessions.filter((s) => s.status === "closed") ?? [];
+    if (open.map((s) => s.slug).join() !== "dec28,dec30" || closed.map((s) => s.slug).join() !== "full,dec29,dec31" || open.some((s) => s.priceCents !== 12500)) {
+      console.error("[season data] data/camps.json doesn't have Sudbury as Mon Dec 28 / Wed Dec 30 at $125 with full, dec29, dec31 closed; nothing was changed.");
+      process.exit(1);
+    }
+    await sql.begin(async (tx) => {
+      for (const s of [...open, ...closed]) {
+        const updated = await tx`update public.sessions set status = ${s.status}, price_cents = ${s.priceCents}
+                 where slug = ${s.slug} and camp_id = (select id from public.camps where slug = 'winter_sudbury') returning id`;
+        if (updated.length !== 1) throw new Error(`Sudbury session '${s.slug}' is missing from the database`);
+      }
+      await tx`insert into public.settings (key, value) values (${SUDBURY_DAYS_MARKER}, ${tx.json({ loadedAt: new Date().toISOString() })})`;
+    });
+    console.log("[season data] Sudbury set to Mon Dec 28 and Wed Dec 30 only ($125 a day); full camp, Tue and Thu closed.");
   }
 } finally {
   await sql.end();

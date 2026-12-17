@@ -752,7 +752,7 @@ const Home = ({ setPage }) => {
           {/* Camp CTAs */}
           <div className="mt-12 flex flex-col sm:flex-row sm:flex-wrap justify-center items-center gap-4">
             <RedButton onClick={() => setPage("summerCamp")}>BOOK SUMMER CAMP</RedButton>
-            <RedButton onClick={() => setPage("winterCamp")}>BOOK WINTER CAMP — {formatUSD(campById("winter_sudbury").price)}</RedButton>
+            <RedButton onClick={() => setPage("winterCamp")}>BOOK WINTER CAMP — {formatUSD(campById("winter_sudbury").price)} / DAY</RedButton>
             <button
               type="button"
               onClick={() => setPage("combine")}
